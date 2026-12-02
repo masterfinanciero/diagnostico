@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Checklist Capo MASFIN</title>
+<meta name="description" content="Análisis fundamental (Finviz) + técnico tendencial: vea en vivo el porcentaje de decisión de compra de una empresa. MASFIN · De Cero a Capo.">
+<meta property="og:title" content="Checklist Capo MASFIN">
+<meta property="og:description" content="¿Se compra o no se compra? Fundamental + técnico en un solo porcentaje.">
+<meta property="og:image" content="https://masterfinanciero.github.io/diagnostico/img/masfin-logo.png">
+<link rel="icon" href="../img/masfin-simbolo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: hoja de análisis a la izquierda, tablero de decisión fijo a la derecha (arriba en celular) */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#15212e; --muted:#5b6876; --line:#d5dce3;
+  --accent:#0f5e78; --accent-soft:#e1eef3;
+  --ok:#17804f; --ok-soft:#e2f3ea; --warn:#a66a00; --warn-soft:#fbf0dc; --bad:#b4322c; --bad-soft:#f8e3e1;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --panel:#16202a; --ink:#e4ebf1; --muted:#93a1ae; --line:#283643;
+  --accent:#5fb3cf; --accent-soft:#163240;
+  --ok:#4cc98b; --ok-soft:#14301f; --warn:#e5a94a; --warn-soft:#352812; --bad:#f07a72; --bad-soft:#3a1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --panel:#16202a; --ink:#e4ebf1; --muted:#93a1ae; --line:#283643;
+  --accent:#5fb3cf; --accent-soft:#163240;
+  --ok:#4cc98b; --ok-soft:#14301f; --warn:#e5a94a; --warn-soft:#352812; --bad:#f07a72; --bad-soft:#3a1a18; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}[hidden]{display:none!important}
+.logo{width:56px;height:auto;background:#fff;border-radius:12px;padding:6px;flex:none}
+.idt{display:flex;gap:14px;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+header.top{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.brand{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4vw,38px);line-height:1.05;margin:4px 0 0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.ticker{display:flex;gap:8px;align-items:center}
+.ticker label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ticker input{font-family:var(--f-mono);font-size:18px;font-weight:600;width:140px;text-transform:uppercase}
+input[type=number],input[type=text]{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:20px;min-width:0}
+section.block{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 18px 8px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-family:var(--f-display);font-weight:700;font-size:22px;margin:0}
+.bscore{font-family:var(--f-mono);font-size:14px;color:var(--muted)}
+.bscore b{color:var(--ink);font-size:18px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:16px 0 4px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .name{min-width:0}
+.row .name strong{font-weight:600}
+.row .name .fv{font-family:var(--f-mono);font-size:12px;color:var(--muted);background:var(--bg);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.row .name small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.inputs{display:flex;gap:6px;align-items:center}
+.inputs input{width:86px;text-align:right}
+.inputs .sep{font-size:12px;color:var(--muted)}
+.mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:13px;border:1px solid var(--line);color:var(--muted)}
+.mark.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.mark.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:600 13px var(--f-body);background:transparent;color:var(--muted);border:0;padding:7px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true].si{background:var(--ok);color:#fff}
+.seg button[aria-pressed=true].no{background:var(--bad);color:#fff}
+.tag{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--bad);border:1px solid var(--bad);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:2px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px 0 12px}
+.plan label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.plan input{width:100%;font-size:16px}
+.rr{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0 12px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.rr b{color:var(--ink);font-size:16px}
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.big{font-family:var(--f-display);font-weight:700;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.big span{font-size:28px;color:var(--muted)}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--bg);margin:14px 0 4px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;border-radius:7px;background:var(--accent);transition:width .35s ease,background .35s}
+.ticks{position:relative;height:16px;font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.verdict{margin-top:14px;border-radius:8px;padding:12px 14px;font-weight:600}
+.verdict .v{font-family:var(--f-display);font-size:22px;letter-spacing:.02em;display:block}
+.verdict p{margin:4px 0 0;font-weight:400;font-size:14px}
+.v-ok{background:var(--ok-soft);color:var(--ok)} .v-warn{background:var(--warn-soft);color:var(--warn)} .v-bad{background:var(--bad-soft);color:var(--bad)}
+.verdict p{color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.split div{background:var(--bg);border-radius:8px;padding:10px 12px}
+.split small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.split b{font-family:var(--f-mono);font-size:20px}
+.prog{font-size:13px;color:var(--muted);margin-top:12px}
+.prog b{color:var(--ink)}
+.legend{font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.legend div{display:flex;gap:8px;align-items:center;margin:4px 0}
+.legend i{width:10px;height:10px;border-radius:2px;flex:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 14px var(--f-body);border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.note{font-size:12px;color:var(--muted)}
+.ex{font-size:12px;font-family:var(--f-mono);color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:2px 8px;display:inline-block;margin-top:8px}
+.paste{background:var(--accent-soft);border-radius:8px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.paste label{font-size:13px;color:var(--ink)}
+.paste textarea{width:100%;height:56px;resize:vertical;font-family:var(--f-mono);font-size:12px;background:var(--panel);color:var(--ink);border:1px dashed var(--accent);border-radius:6px;padding:8px}
+.pmsg{font-size:13px;font-weight:600}
+.pmsg.ok{color:var(--ok)} .pmsg.bad{color:var(--bad)}
+.rsi{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-top:3px}
+.wtable{overflow-x:auto;margin:0 -4px}
+.wtable table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.wtable th{text-align:left;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--line)}
+.wtable td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wtable .n{text-align:right;font-family:var(--f-mono)}
+.wtable .tkc{font-family:var(--f-mono);font-weight:600}
+.pill{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.lnk{font:600 13px var(--f-body);background:none;border:0;color:var(--accent);cursor:pointer;padding:4px 6px}
+.lnk.del{color:var(--muted)}
+.empty{color:var(--muted);padding:14px 4px;font-size:14px}
+textarea.copy{width:100%;height:140px;font-family:var(--f-mono);font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+@media (max-width:880px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;order:-1}
+  .big{font-size:52px}
+}
+@media (max-width:520px){
+  .row{grid-template-columns:minmax(0,1fr) 30px;row-gap:8px}
+  .row .inputs,.row .seg{grid-column:1/2}
+  .row .mark{grid-row:1/3;grid-column:2}
+  .plan{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="idt"><img class="logo" src="../img/masfin-logo.png" alt="MASFIN"><div>
+      <div class="brand">MASFIN · De Cero a Capo</div>
+      <h1>Checklist Capo: ¿se compra o no se compra?</h1>
+      <p class="sub">Llene los datos de Finviz, mire el gráfico y responda el técnico. La barra le dice en vivo qué tan lista está la compañía para entrar a su portafolio.</p>
+    </div></div>
+    <div class="ticker"><label for="tk">Empresa</label><input id="tk" type="text" value="MSFT" maxlength="8"></div>
+  </header>
+
+  <main>
+    <section class="block" id="fund">
+      <div class="bhead"><h2>1. Fundamental</h2><div class="bscore"><b id="fScore">0</b> / 100</div></div>
+      <div class="paste">
+        <label for="pasteBox"><strong>Pegar desde Finviz</strong> · seleccione toda la tabla de la empresa en Finviz, cópiela (Ctrl+C) y péguela aquí (Ctrl+V)</label>
+        <textarea id="pasteBox" placeholder="Pegue aquí la tabla de Finviz…"></textarea>
+        <div class="pmsg" id="pasteMsg"></div>
+      </div>
+      <p class="hint">O escriba cada número a mano, tal cual aparece en Finviz (sin el %). El sistema califica solo.</p>
+      <div id="fundRows"></div>
+    </section>
+
+    <section class="block" id="tech">
+      <div class="bhead"><h2>2. Técnico tendencial</h2><div class="bscore"><b id="tScore">0</b> / 100</div></div>
+      <p class="hint">Diario o semanal. Responda Sí o No mirando el gráfico, en este orden: tendencia, zona, gatillo.</p>
+      <div id="techRows"></div>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>3. Plan de entrada</h2><div class="bscore">Riesgo : beneficio mínimo <b>1 : 2</b></div></div>
+      <p class="hint">Stop por debajo del fractal o de la vela de rechazo. Objetivo en el máximo anterior o el precio objetivo.</p>
+      <div class="plan">
+        <label for="pEnt">Entrada<input id="pEnt" type="number" step="any" value="521.91"></label>
+        <label for="pSl">Stop loss<input id="pSl" type="number" step="any" value="495"></label>
+        <label for="pTp">Objetivo<input id="pTp" type="number" step="any" value="632.59"></label>
+      </div>
+      <div class="rr"><div>Riesgo <b id="rRisk">–</b></div><div>Beneficio <b id="rRew">–</b></div><div>R:B <b id="rRR">–</b></div></div>
+    </section>
+
+    <div class="actions">
+      <button class="btn primary" id="bSave" type="button">Guardar en mi lista</button>
+      <button class="btn" id="bCopy" type="button">Copiar resumen</button>
+      <button class="btn" id="bReset" type="button">Empezar otra empresa</button>
+    </div>
+    <textarea class="copy" id="copyBox" hidden readonly></textarea>
+
+    <section class="block" id="watch">
+      <div class="bhead"><h2>Mi lista de vigilancia</h2><div class="bscore"><b id="wCount">0</b> empresas</div></div>
+      <p class="hint">Ordenada de mayor a menor porcentaje. Vuelva a abrir una empresa cuando el precio llegue a su zona y actualice el técnico.</p>
+      <div class="wtable"><table>
+        <thead><tr><th>Empresa</th><th>Decisión</th><th class="n">Total</th><th class="n">Fund.</th><th class="n">Téc.</th><th>Fecha</th><th></th></tr></thead>
+        <tbody id="wBody"></tbody>
+      </table></div>
+      <p class="note">La lista queda guardada en este navegador. Si cambia de celular o computador, no viaja con usted.</p>
+    </section>
+  </main>
+
+  <aside>
+    <div class="board" aria-live="polite">
+      <div class="brand">Decisión de compra · <span id="tkOut">MSFT</span></div>
+      <div class="big"><span id="total">0</span><span>%</span></div>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="ticks"><span style="left:0;transform:none">0</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="right:0;left:auto;transform:none">100</span></div>
+      <div class="verdict" id="verdict"><span class="v">–</span><p></p></div>
+      <div class="split">
+        <div><small>Fundamental 50%</small><b id="fOut">0</b></div>
+        <div><small>Técnico 50%</small><b id="tOut">0</b></div>
+      </div>
+      <div class="prog">Diligenciado: <b id="done">0</b> de <b id="totalQ">0</b> puntos del checklist</div>
+      <div class="ex" id="exTag">Ejemplo: Microsoft (MSFT). Toque "Empezar otra empresa" para la suya</div>
+    </div>
+    <div class="legend">
+      <div><i style="background:var(--ok)"></i>80% o más con R:B ≥ 2 → compra óptima</div>
+      <div><i style="background:var(--warn)"></i>60% a 79% → lista de vigilancia, esperar gatillo</div>
+      <div><i style="background:var(--bad)"></i>Menos de 60% o contra tendencia → no se compra</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const FUND=[
+ {g:"Crecimiento",k:"epsn5",n:"Crecimiento de utilidades a 5 años",fv:"EPS next 5Y",t:"≥ 10%",w:10,v:19.51,r:x=>x>=10},
+ {g:"Crecimiento",k:"sales5",n:"Crecimiento de ventas últimos 5 años",fv:"Sales past 3/5Y (el 2º)",t:"≥ 10%",w:8,v:14.57,r:x=>x>=10},
+ {g:"Crecimiento",k:"epsqq",n:"Utilidades del último trimestre vs. año anterior",fv:"EPS Q/Q",t:"≥ 10%",w:6,v:32.37,r:x=>x>=10},
+ {g:"Rentabilidad",k:"roe",n:"Retorno sobre el patrimonio",fv:"ROE",t:"≥ 15%",w:10,v:34.22,r:x=>x>=15},
+ {g:"Rentabilidad",k:"roic",n:"Retorno sobre el capital invertido",fv:"ROIC",t:"≥ 12%",w:10,v:24.20,r:x=>x>=12},
+ {g:"Rentabilidad",k:"pm",n:"Margen neto",fv:"Profit Margin",t:"≥ 15%",w:8,v:41.17,r:x=>x>=15},
+ {g:"Rentabilidad",k:"gm",n:"Margen bruto (ventaja competitiva)",fv:"Gross Margin",t:"≥ 40%",w:4,v:67.66,r:x=>x>=40},
+ {g:"Salud financiera",k:"de",n:"Deuda sobre patrimonio",fv:"Debt/Eq",t:"≤ 1",w:10,v:0.28,r:x=>x<=1},
+ {g:"Salud financiera",k:"cr",n:"Liquidez de corto plazo",fv:"Current Ratio",t:"≥ 1",w:4,v:1.22,r:x=>x>=1},
+ {g:"Valoración",k:"peg",n:"Precio justo frente a su crecimiento",fv:"PEG",t:"≤ 1.5",w:10,v:1.11,r:x=>x<=1.5},
+ {g:"Valoración",k:"pe",two:true,n:"Las utilidades vienen subiendo",fv:"Forward P/E < P/E",t:"Fwd menor",w:6,v:[27.26,21.72],ph:["P/E","Fwd P/E"],r:(a,b)=>b<a},
+ {g:"Valoración",k:"up",two:true,n:"Espacio hasta el precio objetivo",fv:"Price → Target Price",t:"≥ 10%",w:6,v:[521.91,632.59],ph:["Price","Target"],r:(a,b)=>(b/a-1)>=0.10},
+ {g:"Respaldo",k:"inst",n:"Dinero institucional adentro",fv:"Inst Own",t:"≥ 50%",w:4,v:76.71,r:x=>x>=50},
+ {g:"Respaldo",k:"recom",n:"Recomendación de analistas (1 compra · 5 venta)",fv:"Recom",t:"≤ 2",w:4,v:1.29,r:x=>x<=2}
+];
+const TECH=[
+ {g:"Tendencia",k:"t1",n:"Precio por encima de la SMA 200",s:"Solo compañías tendenciales. Si está debajo, no hay compra.",w:15,must:true,v:"si"},
+ {g:"Tendencia",k:"t2",n:"SMA 50 por encima de la SMA 200",s:"Estructura alcista de medias.",w:10,v:"si"},
+ {g:"Tendencia",k:"t3",n:"Máximos y mínimos crecientes",s:"Ley de Dow a favor.",w:10,v:"si"},
+ {g:"Zona de valor",k:"t4",n:"Precio en Fibo 44.5 · 50 · 61.8 · 78.6",s:"Trazado sobre el último fractal o el fractal más profundo.",w:15},
+ {g:"Zona de valor",k:"t5",n:"Confluencia con una media móvil",s:"El Fibo coincide con la SMA/EMA 50, 100 o 200.",w:15},
+ {g:"Gatillo",k:"t6",n:"RSI por debajo de 50 haciendo V o rebotando",s:"Retroceso sano dentro de la tendencia.",w:15},
+ {g:"Gatillo",k:"t7",n:"Vela de rechazo o envolvente alcista en la zona",s:"Sentada sobre la media o el nivel Fibo.",w:15},
+ {g:"Gatillo",k:"t8",n:"Vela cerrada y confirmada",s:"No se entra con la vela viva.",w:5}
+];
+const KEY="checklist-capo-v1";
+let state={tk:"MSFT",f:{},t:{},p:{}};
+function defaults(){
+  state={tk:"MSFT",f:{},t:{},p:{ent:"521.91",sl:"495",tp:"632.59"},example:true};
+  FUND.forEach(i=>state.f[i.k]=i.two?[String(i.v[0]),String(i.v[1])]:String(i.v));
+  TECH.forEach(i=>state.t[i.k]=i.v||"");
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.f){state=s;return}}catch(e){}defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+function buildFund(){
+  const box=document.getElementById("fundRows");let html="",g="";
+  FUND.forEach(i=>{
+    if(i.g!==g){g=i.g;html+=`<h3>${g}</h3>`}
+    const ins=i.two
+      ?`<input id="f_${i.k}_0" type="number" step="any" placeholder="${i.ph[0]}" aria-label="${i.ph[0]}"><span class="sep">→</span><input id="f_${i.k}_1" type="number" step="any" placeholder="${i.ph[1]}" aria-label="${i.ph[1]}">`
+      :`<input id="f_${i.k}" type="number" step="any" placeholder="${i.t}" aria-label="${i.fv}">`;
+    html+=`<div class="row"><div class="name"><strong>${i.n}</strong><span class="fv">${i.fv}</span><small>Meta: ${i.t} · ${i.w} pts</small></div><div class="inputs">${ins}</div><div class="mark" id="m_${i.k}">·</div></div>`;
+  });
+  box.innerHTML=html;
+  FUND.forEach(i=>{
+    if(i.two){[0,1].forEach(j=>{const el=document.getElementById(`f_${i.k}_${j}`);el.value=state.f[i.k]?.[j]??"";el.addEventListener("input",()=>{state.f[i.k]=state.f[i.k]||["",""];state.f[i.k][j]=el.value;touch()})})}
+    else{const el=document.getElementById(`f_${i.k}`);el.value=state.f[i.k]??"";el.addEventListener("input",()=>{state.f[i.k]=el.value;touch()})}
+  });
+}
+function buildTech(){
+  const box=document.getElementById("techRows");let html="",g="";
+  TECH.forEach(i=>{
+    if(i.g!==g){g=i.g;html+=`<h3>${g}</h3>`}
+    html+=`<div class="row"><div class="name"><strong>${i.n}</strong>${i.must?'<span class="tag">obligatorio</span>':""}<small>${i.s} · ${i.w} pts</small>${i.k==="t6"?'<div class="rsi" id="rsiHint"></div>':""}</div><div class="seg" role="group" aria-label="${i.n}"><button type="button" class="si" data-k="${i.k}" data-v="si">Sí</button><button type="button" class="no" data-k="${i.k}" data-v="no">No</button></div><div class="mark" id="m_${i.k}">·</div></div>`;
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.k;state.t[k]=state.t[k]===b.dataset.v?"":b.dataset.v;touch()}));
+}
+const num=v=>v===""||v==null||isNaN(parseFloat(v))?null:parseFloat(v);
+function touch(){state.example=false;save();render()}
+
+function render(){
+  let fs=0,ts=0,done=0,tot=FUND.length+TECH.length+1;
+  FUND.forEach(i=>{
+    const m=document.getElementById("m_"+i.k);let res=null;
+    if(i.two){const a=num(state.f[i.k]?.[0]),b=num(state.f[i.k]?.[1]);if(a!==null&&b!==null&&a>0)res=i.r(a,b)}
+    else{const x=num(state.f[i.k]);if(x!==null)res=i.r(x)}
+    if(res!==null){done++;if(res)fs+=i.w}
+    m.className="mark"+(res===null?"":res?" ok":" bad");m.textContent=res===null?"·":res?"✓":"✕";
+  });
+  TECH.forEach(i=>{
+    const v=state.t[i.k],m=document.getElementById("m_"+i.k);
+    document.querySelectorAll(`.seg button[data-k="${i.k}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+    if(v)done++;if(v==="si")ts+=i.w;
+    m.className="mark"+(v==="si"?" ok":v==="no"?" bad":"");m.textContent=v==="si"?"✓":v==="no"?"✕":"·";
+  });
+  const e=num(state.p.ent),s=num(state.p.sl),t=num(state.p.tp);let rr=null;
+  if(e!==null&&s!==null&&t!==null&&e>s&&t>e){rr=(t-e)/(e-s);done++;
+    document.getElementById("rRisk").textContent=(e-s).toFixed(2)+" ("+((e-s)/e*100).toFixed(1)+"%)";
+    document.getElementById("rRew").textContent=(t-e).toFixed(2)+" ("+((t-e)/e*100).toFixed(1)+"%)";
+    document.getElementById("rRR").textContent="1 : "+rr.toFixed(1);
+  }else{["rRisk","rRew","rRR"].forEach(id=>document.getElementById(id).textContent="–")}
+  const total=Math.round(fs*0.5+ts*0.5);
+  document.getElementById("fScore").textContent=fs;document.getElementById("tScore").textContent=ts;
+  document.getElementById("fOut").textContent=fs+"/100";document.getElementById("tOut").textContent=ts+"/100";
+  document.getElementById("total").textContent=total;
+  document.getElementById("done").textContent=done;document.getElementById("totalQ").textContent=tot;
+  document.getElementById("tkOut").textContent=state.tk||"–";
+  document.getElementById("exTag").hidden=!state.example;
+
+  let cls,v,p;
+  if(state.t.t1==="no"){cls="bad";v="NO COMPRA";p="Va contra la tendencia: el precio está debajo de la SMA 200. Pare YA."}
+  else if(total>=80&&rr!==null&&rr>=2){cls="ok";v="COMPRA ÓPTIMA";p="Empresa sólida, zona de valor y gatillo confirmado. Ejecute el plan con su stop."}
+  else if(total>=80){cls="warn";v="AJUSTE EL PLAN";p="El análisis aprueba, pero el riesgo:beneficio no llega a 1:2. Mejore la entrada o el stop."}
+  else if(total>=60){cls="warn";v="LISTA DE VIGILANCIA";p=fs>=70&&ts<60?"Fundamentales fuertes, falta el técnico. Espere que llegue a la zona y dé el gatillo.":"Tiene cosas buenas, pero no completa. Espere confirmación."}
+  else{cls="bad";v="NO COMPRA";p=fs<60?"Los fundamentales no sostienen una inversión de mediano o largo plazo.":"Todavía no hay zona ni gatillo. Sin señal no se dispara."}
+  const vd=document.getElementById("verdict");vd.className="verdict v-"+cls;
+  vd.querySelector(".v").textContent=v;vd.querySelector("p").textContent=p;
+  const bar=document.getElementById("bar");bar.style.width=total+"%";
+  bar.style.background=`var(--${cls==="ok"?"ok":cls==="warn"?"warn":"bad"})`;
+  state._sum={total,fs,ts,rr,v,cls};
+  const rh=document.getElementById("rsiHint");
+  if(rh){const r=num(state.rsi);rh.textContent=r===null?"":`RSI(14) diario en Finviz: ${r}${r<50?" · debajo de 50, revise si gira en V":" · arriba de 50, todavía no hay retroceso"}`}
+}
+
+/* ---------- Pegar desde Finviz ---------- */
+const V="(-?\\d+(?:\\.\\d+)?)%?";
+function grab(txt,label,two){
+  const re=new RegExp(label+"[\\s\\t]+"+V+(two?"[\\s\\t]+"+V:""),"");
+  const m=txt.match(re);if(!m)return null;return two?m[2]:m[1];
+}
+function parseFinviz(raw){
+  const txt=raw.replace(/ /g," ");
+  const out={},got=[];
+  const map=[
+    ["epsn5","EPS next 5Y"],["sales5","Sales past 3\\/5Y",true],["epsqq","EPS Q\\/Q"],
+    ["roe","ROE"],["roic","ROIC"],["pm","Profit Margin"],["gm","Gross Margin"],
+    ["de","(?<!LT )Debt\\/Eq"],["cr","Current Ratio"],["peg","PEG"],
+    ["inst","Inst Own"],["recom","Recom"]
+  ];
+  map.forEach(([k,l,two])=>{const v=grab(txt,l,two);if(v!==null){out[k]=v;got.push(k)}});
+  const pe=grab(txt,"(?<!Forward )(?<!Forward\\t)P\\/E"),fpe=grab(txt,"Forward P\\/E");
+  if(pe!==null&&fpe!==null){out.pe=[pe,fpe];got.push("pe")}
+  const pr=grab(txt,"(?<!Target )(?<!Target\\t)(?<!Prev )Price"),tp=grab(txt,"Target Price");
+  if(pr!==null&&tp!==null){out.up=[pr,tp];got.push("up")}
+  const s50=grab(txt,"SMA50"),s200=grab(txt,"SMA200"),rsi=grab(txt,"RSI \\(14\\)");
+  return {out,got,s50,s200,rsi,price:pr};
+}
+function applyPaste(raw){
+  const msg=document.getElementById("pasteMsg");
+  if(!raw.trim()){msg.textContent="";return}
+  const r=parseFinviz(raw);
+  if(r.got.length<4){msg.className="pmsg bad";msg.textContent="No reconocí la tabla. Copie desde Finviz el bloque completo de datos (desde Index hasta Change %) y péguelo otra vez.";return}
+  Object.assign(state.f,r.out);
+  const extra=[];
+  if(r.s200!==null){state.t.t1=parseFloat(r.s200)>0?"si":"no";extra.push("SMA 200")}
+  if(r.s50!==null&&r.s200!==null){state.t.t2=parseFloat(r.s50)<parseFloat(r.s200)?"si":"no";extra.push("SMA 50 vs 200")}
+  if(r.rsi!==null){state.rsi=r.rsi;extra.push("RSI")}
+  if(r.price!==null&&!num(state.p.ent))state.p.ent=r.price;
+  if(r.out.up&&!num(state.p.tp))state.p.tp=r.out.up[1];
+  state.example=false;save();
+  buildFund();buildTech();
+  ["pEnt","pSl","pTp"].forEach((id,j)=>document.getElementById(id).value=state.p[["ent","sl","tp"][j]]??"");
+  render();
+  const miss=FUND.filter(i=>!r.got.includes(i.k)).map(i=>i.fv);
+  msg.className="pmsg ok";
+  msg.textContent=`Listo: ${r.got.length} de ${FUND.length} fundamentales llenos`+(extra.length?` + ${extra.join(", ")} en el técnico`:"")+(miss.length?`. Faltó: ${miss.join(", ")}.`:".");
+  document.getElementById("pasteBox").value="";
+}
+
+/* ---------- Lista de vigilancia ---------- */
+const WKEY="checklist-capo-lista-v1";
+function wLoad(){try{return JSON.parse(localStorage.getItem(WKEY))||[]}catch(e){return[]}}
+function wSave(l){try{localStorage.setItem(WKEY,JSON.stringify(l))}catch(e){}}
+function wRender(){
+  const l=wLoad().sort((a,b)=>b.total-a.total),body=document.getElementById("wBody");
+  document.getElementById("wCount").textContent=l.length;
+  if(!l.length){body.innerHTML=`<tr><td colspan="7" class="empty">Todavía no hay empresas. Analice una y toque "Guardar en mi lista".</td></tr>`;return}
+  body.innerHTML=l.map(e=>`<tr><td class="tkc">${e.tk}</td><td><span class="pill ${e.cls}">${e.v}</span></td><td class="n">${e.total}%</td><td class="n">${e.fs}</td><td class="n">${e.ts}</td><td>${e.date}</td><td style="white-space:nowrap"><button class="lnk" data-open="${e.tk}" type="button">Abrir</button><button class="lnk del" data-del="${e.tk}" type="button">Quitar</button></td></tr>`).join("");
+  body.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{
+    const e=wLoad().find(x=>x.tk===b.dataset.open);if(!e)return;
+    state=JSON.parse(JSON.stringify(e.state));state.example=false;save();
+    buildFund();buildTech();document.getElementById("tk").value=state.tk;
+    ["pEnt","pSl","pTp"].forEach((id,j)=>document.getElementById(id).value=state.p[["ent","sl","tp"][j]]??"");
+    render();window.scrollTo({top:0,behavior:"smooth"});
+  }));
+  body.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="¿Seguro?";setTimeout(()=>{b.dataset.armed="";b.textContent="Quitar"},2500);return}
+    wSave(wLoad().filter(x=>x.tk!==b.dataset.del));wRender();
+  }));
+}
+function wAdd(){
+  const b=document.getElementById("bSave");
+  if(!state.tk){b.textContent="Escriba primero el nombre de la empresa";setTimeout(()=>b.textContent="Guardar en mi lista",2200);document.getElementById("tk").focus();return}
+  const S=state._sum,d=new Date();
+  const snap=JSON.parse(JSON.stringify(state));delete snap._sum;
+  const e={tk:state.tk,total:S.total,fs:S.fs,ts:S.ts,v:S.v,cls:S.cls,date:d.toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}),state:snap};
+  const l=wLoad().filter(x=>x.tk!==e.tk);l.push(e);wSave(l);wRender();
+  b.textContent=`${e.tk} guardada`;setTimeout(()=>b.textContent="Guardar en mi lista",1800);
+}
+
+function summary(){
+  const S=state._sum,L=[];
+  L.push(`CHECKLIST CAPO MASFIN · ${state.tk||"–"}`);
+  L.push(`Decisión: ${S.v} (${S.total}%)`);
+  L.push(`Fundamental ${S.fs}/100 · Técnico ${S.ts}/100 · R:B ${S.rr?("1:"+S.rr.toFixed(1)):"sin plan"}`);
+  L.push("");L.push("Fundamental:");
+  FUND.forEach(i=>{const m=document.getElementById("m_"+i.k).textContent;const val=i.two?(state.f[i.k]||[]).join(" → "):state.f[i.k];L.push(`${m} ${i.fv}: ${val||"–"} (meta ${i.t})`)});
+  L.push("");L.push("Técnico:");
+  TECH.forEach(i=>{const v=state.t[i.k];L.push(`${v==="si"?"✓":v==="no"?"✕":"·"} ${i.n}`)});
+  L.push("");L.push(`Plan: entrada ${state.p.ent||"–"} · stop ${state.p.sl||"–"} · objetivo ${state.p.tp||"–"}`);
+  return L.join("\n");
+}
+
+load();buildFund();buildTech();
+const tk=document.getElementById("tk");tk.value=state.tk||"";
+tk.addEventListener("input",()=>{state.tk=tk.value.toUpperCase();touch()});
+[["pEnt","ent"],["pSl","sl"],["pTp","tp"]].forEach(([id,k])=>{const el=document.getElementById(id);el.value=state.p[k]??"";el.addEventListener("input",()=>{state.p[k]=el.value;touch()})});
+document.getElementById("bCopy").addEventListener("click",()=>{
+  const txt=summary(),box=document.getElementById("copyBox"),b=document.getElementById("bCopy");
+  const fallback=()=>{box.hidden=false;box.value=txt;box.select();b.textContent="Seleccionado: copie con Ctrl+C"};
+  try{navigator.clipboard.writeText(txt).then(()=>{b.textContent="Resumen copiado";setTimeout(()=>b.textContent="Copiar resumen",1800)}).catch(fallback)}catch(e){fallback()}
+});
+const rb=document.getElementById("bReset");let armed=false;
+rb.addEventListener("click",()=>{
+  if(!armed){armed=true;rb.textContent="Toque otra vez para borrar todo";setTimeout(()=>{armed=false;rb.textContent="Empezar otra empresa"},2500);return}
+  armed=false;rb.textContent="Empezar otra empresa";
+  state={tk:"",f:{},t:{},p:{},example:false};FUND.forEach(i=>state.f[i.k]=i.two?["",""]:"");
+  save();buildFund();buildTech();tk.value="";["pEnt","pSl","pTp"].forEach(id=>document.getElementById(id).value="");render();tk.focus();
+});
+const pb=document.getElementById("pasteBox");
+pb.addEventListener("paste",()=>setTimeout(()=>applyPaste(pb.value),0));
+pb.addEventListener("change",()=>applyPaste(pb.value));
+document.getElementById("bSave").addEventListener("click",wAdd);
+render();wRender();
+</script>
+<footer style="max-width:1180px;margin:28px auto 0;text-align:center;font-size:12.5px;color:var(--muted)">MASFIN · De Cero a Capo · Herramienta educativa, no es recomendación de inversión. Su lista se guarda solo en este dispositivo.</footer>
+</body>
+</html>
